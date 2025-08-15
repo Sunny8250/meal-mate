@@ -1,6 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.http import HttpResponse
-from delivery.models import Customer, Restaurant
+from django.shortcuts import render, get_object_or_404
+from delivery.models import Customer, MenuItem, Restaurant
 
 # Create your views here.
 def index(request):
@@ -85,6 +86,40 @@ def add_restaurant(request):
   
   else:
     return HttpResponse("Invalid Request")
+  
+def restaurant_menu(request, restaurant_id):
+    restaurant = get_object_or_404(Restaurant, id=restaurant_id)
     
+    if request.method == 'POST':
+      
+      # Handle adding new menu item
+      name = request.POST.get('name')
+      description = request.POST.get('description')
+      price = request.POST.get('price')
+      is_veg = request.POST.get('is_veg') == 'on'
+      image = request.POST.get('image')
+      
+      MenuItem.objects.create(
+        restaurant=restaurant,
+        name=name,
+        description=description,
+        price=price,
+        is_veg=is_veg,
+        image=image
+      )
+      
+      return redirect('restaurant_menu', restaurant_id=restaurant_id)
     
+    # Fetch all menu items for this restaurant
+    menu_items = restaurant.menu_items.all()
+    
+    return render(request, 'delivery/menu.html', {
+      'restaurant':restaurant,
+      'menu_items':menu_items
+    })
+    
+
+def show_restaurant_page(request):
+  restaurants = Restaurant.objects.all()
+  return render(request, 'delivery/show_restaurants.html', {"restaurants":restaurants})
     

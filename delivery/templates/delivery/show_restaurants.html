@@ -26,6 +26,9 @@
             <td>{{ restaurant.name }}</td>
             <td>{{ restaurant.cuisine }}</td>
             <td>{{ restaurant.rating }}</td>
+            <td>
+              <a href="{% url 'restaurant_menu' restaurant.id %}">MENU</a>
+            </td>
           </tr>
         {% endfor %}
       </tbody>
